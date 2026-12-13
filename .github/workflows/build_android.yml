@@ -27,14 +27,19 @@ jobs:
             git clone --depth 1 -b master https://github.com/godotengine/godot-cpp.git
           fi
 
-      - name: Build Android arm64 (release)
-        env:
-          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
+      - name: Build Android arm64 & arm32 (release)
         run: |
-          scons platform=android arch=arm64 target=template_release -j$(nproc)
+          NDK_PATH=$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$NDK_PATH" ]; then
+            NDK_PATH="$ANDROID_NDK_LATEST_HOME"
+          fi
+          NDK_VER=$(basename "$NDK_PATH")
+          echo "Using NDK: $NDK_PATH (version: $NDK_VER)"
+          scons platform=android arch=arm64 target=template_release ANDROID_NDK_ROOT="$NDK_PATH" ndk_version="$NDK_VER" -j$(nproc)
+          scons platform=android arch=arm32 target=template_release ANDROID_NDK_ROOT="$NDK_PATH" ndk_version="$NDK_VER" -j$(nproc)
 
-      - name: Upload Android .so artifact
+      - name: Upload Android .so artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: katalog_native_android_arm64
+          name: katalog_native_android_libs
           path: addons/katalog_native/bin/*.so
