@@ -1,0 +1,40 @@
+name: Build Katalog Native GDExtension (Android & Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Python & SCons
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install SCons
+        run: pip install scons
+
+      - name: Clone godot-cpp (4.x)
+        run: |
+          if [ ! -d "godot-cpp" ]; then
+            git clone --depth 1 -b master https://github.com/godotengine/godot-cpp.git
+          fi
+
+      - name: Build Android arm64 (release)
+        env:
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: |
+          scons platform=android arch=arm64 target=template_release -j$(nproc)
+
+      - name: Upload Android .so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: katalog_native_android_arm64
+          path: addons/katalog_native/bin/*.so
