@@ -35,8 +35,8 @@ jobs:
           fi
           NDK_VER=$(basename "$NDK_PATH")
           echo "Using NDK: $NDK_PATH (version: $NDK_VER)"
-          scons platform=android arch=arm64 target=template_release ANDROID_NDK_ROOT="$NDK_PATH" ndk_version="$NDK_VER" api_version=24 -j$(nproc)
-          scons platform=android arch=arm32 target=template_release ANDROID_NDK_ROOT="$NDK_PATH" ndk_version="$NDK_VER" api_version=24 -j$(nproc)
+          scons platform=android arch=arm64 target=template_release ANDROID_NDK_ROOT="$NDK_PATH" ndk_version="$NDK_VER" api_version=4.8 -j$(nproc)
+          scons platform=android arch=arm32 target=template_release ANDROID_NDK_ROOT="$NDK_PATH" ndk_version="$NDK_VER" api_version=4.8 -j$(nproc)
 
       - name: Upload Android .so artifacts
         uses: actions/upload-artifact@v4
